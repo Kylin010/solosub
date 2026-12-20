@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src file: blob: 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>字幕校对台</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.7q0-2.4 2.1-1.1l12.1 7.2q2 1.2 0 2.4L8.1 20.4Q6 21.7 6 19.3Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M7.5 5v14m9-14v14"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 1 1 1h14q1 0 1-1v-4"/></symbol>
+    <symbol id="i-keys" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5.3 5.3L20 6.5"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-5 8 3 15-1v10c-7 4-10-4-15 1"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 1 1 0 12h-1" transform="translate(0 -2)"/><path d="M9 3 4 8l5 5"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 .9 6M4 4v6h6"/><path fill="currentColor" stroke="none" d="M10 8v8l6-4Z"/></symbol>
+    <symbol id="i-follow" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  </defs>
+</svg>
+<header class="top">
+  <h1><svg class="brand" aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#163c39"/><path stroke="#93edd1" stroke-width="2.7" stroke-linecap="round" d="M8 14v3m5-7v11m5-14v14m5-9v5m5-5v5M8 26h8m5 0h7"/></svg>字幕校对台</h1>
+  <span class="save" id="saveStatus" role="status"></span>
+  <button class="plain" id="shortcuts" title="使用说明与快捷键（?）" aria-label="使用说明与快捷键"><svg><use href="#i-keys"/></svg><span>快捷键</span></button>
+  <button id="add" title="选择本地音视频和对应的 SRT">打开本地<span>文件</span></button>
+  <a class="original" id="original" download title="下载未经修改的原始字幕">原始 SRT</a>
+  <button id="export" class="primary"><svg><use href="#i-download"/></svg>导出 SRT</button>
+</header>
+
+<div class="workspace">
+  <aside class="sources">
+    <div class="sourceHeading"><h2>视频列表</h2><span id="sourceCount"></span></div>
+    <nav id="sources" aria-label="选择视频"></nav>
+    <div class="legend"><span class="dot"></span>待核对句数</div>
+  </aside>
+  <main>
+    <section class="player" aria-label="音频回听">
+      <div class="playerHeading">
+        <span id="category"></span>
+        <h2 id="title"></h2>
+        <span id="bv" class="mono"></span>
+      </div>
+      <div id="onAir" class="caption" aria-label="当前播放的字幕"></div>
+      <div class="track">
+        <div class="rail"><div id="progress"></div><div id="window"></div></div>
+        <input type="range" id="seek" aria-label="播放进度" min="0" max="1" step="1" value="0">
+      </div>
+      <div class="controls">
+        <div class="transport">
+          <button id="prev" title="上一句（↑）" aria-label="上一句"><svg><use href="#i-prev"/></svg></button>
+          <button id="play" class="play" title="播放（空格）" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button id="next" title="下一句（↓）" aria-label="下一句"><svg><use href="#i-next"/></svg></button>
+        </div>
+        <div class="time mono">
+          <button id="clock" title="输入时间跳转（G）" aria-label="输入时间跳转">00:00.000</button>
+          <span>/</span><span id="duration">00:00</span>
+        </div>
+        <div class="choices">
+          <label class="pick"><select id="rate" aria-label="播放倍速" title="播放倍速">
+            <option value=".5">0.5×</option><option value=".75">0.75×</option><option value=".9">0.9×</option>
+            <option value="1" selected>1.0×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+            <option value="1.75">1.75×</option><option value="2">2.0×</option>
+          </select><svg><use href="#i-chevron"/></svg></label>
+          <label class="pick"><select id="mode" aria-label="回听方式" title="选择单句、连播或循环">
+            <option value="single" selected>单句播放</option><option value="all">顺序连播</option><option value="loop">单句循环</option>
+          </select><svg><use href="#i-chevron"/></svg></label>
+        </div>
+      </div>
+      <audio id="audio" preload="metadata"></audio>
+      <div class="alert" id="audioError" role="alert" hidden></div>
+    </section>
+
+    <div class="panels">
+      <section class="transcript panel" aria-label="字幕列表">
+        <div class="filters">
+          <label class="search"><svg><use href="#i-search"/></svg><input type="search" id="query" aria-label="搜索本片字幕" placeholder="搜索字幕或输入 #序号" autocomplete="off" spellcheck="false"></label>
+          <button id="pendingOnly" aria-pressed="false" title="只看待核对的字幕"><svg><use href="#i-flag"/></svg>只看待核对<span id="pendingCount"></span></button>
+        </div>
+        <div class="summary">
+          <span id="summary" role="status"></span>
+          <button id="priorityOnly" class="plain" aria-pressed="false" title="优先复听有明确疑点的句子" hidden>优先复听 <span id="priorityCount"></span></button>
+          <button id="skim" class="plain" title="按顺序只听当前列表中标记的句子，前后各带 0.45 秒"></button>
+          <button id="follow" class="plain" aria-pressed="true" title="随播放定位字幕（F）"><svg><use href="#i-follow"/></svg>跟随播放</button>
+        </div>
+        <div class="scroll" id="scroll">
+          <ol id="rows" aria-label="点选字幕即可回听"></ol>
+          <div id="empty" hidden><p id="emptyText"></p><button id="clear">显示全部字幕</button></div>
+        </div>
+      </section>
+
+      <section class="editor panel" id="editor" aria-label="逐句校对">
+        <div class="editHeader">
+          <h2 id="editingLabel">编辑字幕</h2>
+          <button class="plain" id="replay" title="从本句开始回听（Alt + R）"><svg><use href="#i-repeat"/></svg>回听本句</button>
+        </div>
+        <div class="editBody">
+          <div class="bounds mono"><span id="begin"></span><span class="rule"></span><span id="end"></span><span id="length"></span></div>
+          <textarea id="text" aria-labelledby="editingLabel" rows="3" spellcheck="false" placeholder="输入本句字幕"></textarea>
+          <div class="tools">
+            <span id="size"></span>
+            <button class="plain" id="restore" title="将本句恢复为初始字幕" disabled><svg><use href="#i-undo"/></svg>恢复原文</button>
+          </div>
+          <p id="problem" role="alert" hidden></p>
+          <div id="reasons" hidden></div>
+          <div class="reference" id="reference" hidden>
+            <div class="altHead">
+              <h3>另一份机器转写</h3>
+              <button type="button" class="plain" id="takeAlt" title="换用这句，保留待核对状态">采用这句</button>
+            </div>
+            <p id="alt"></p>
+          </div>
+          <div class="reference" id="sourceText" hidden>
+            <h3>原始字幕</h3><p id="before"></p>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="flag" aria-pressed="false" title="切换待核对标记（M）"><svg><use href="#i-flag"/></svg><span>标为待核对</span></button>
+          <button id="accept" class="primary" title="取消待核对标记，前往下一句（Ctrl + Enter）"><svg><use href="#i-check"/></svg><span>确认并下一句</span></button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<dialog id="importDialog" aria-labelledby="importHeading">
+  <div class="dialogHead"><h2 id="importHeading">打开本地文件</h2><button class="plain" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
+  <form id="importForm">
+    <p>选择同一段音视频和对应的 SRT，在此页回听音轨、修改字幕。文件仅在本机使用，重新打开页面后需要再次选择。</p>
+    <label for="localMedia">音频或视频</label>
+    <input required type="file" id="localMedia" accept="audio/*,video/*,.mp3,.m4a,.wav,.mp4,.webm,.mov,.flac">
+    <label for="localSrt">SRT 字幕</label>
+    <input required type="file" id="localSrt" accept=".srt,application/x-subrip">
+    <p id="importError" role="alert"></p>
+    <button id="importButton" class="primary">开始校对</button>
+  </form>
+</dialog>
+<dialog id="jumpDialog" aria-labelledby="jumpHeading">
+  <div class="dialogHead"><h2 id="jumpHeading">跳转到时间</h2><button class="plain" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
+  <form id="jumpForm">
+    <label for="jumpTo">输入秒数或时分秒，可精确到毫秒</label>
+    <div class="jumpLine"><input id="jumpTo" class="mono" placeholder="01:23.456" autocomplete="off"><button class="primary">跳转</button></div>
+    <p id="jumpError" role="alert"></p>
+  </form>
+</dialog>
+<dialog id="help" aria-labelledby="helpHeading">
+  <div class="dialogHead"><h2 id="helpHeading">回听与校对</h2><button class="plain" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
+  <div class="helpBody">
+    <p>要省时间，先选「优先复听」，再点「连听标记」。每处前后各保留约 0.45 秒，合并相邻重叠的时间，自动跳过未标记的部分。按钮显示当前倍速下的预计纯播放时长。空格暂停或继续，播放不会自动确认。点任意一行可退出快审并回听该句。</p>
+    <p>点击字幕即可回听。默认播完一句后回到句首。选择「顺序连播」可听完整音频，选择「单句循环」可反复核对。拖动进度条或点击当前时间跳转。</p>
+    <p>橙色小旗提示需要核对，另一份机器转写仅供参考。编辑后点「确认并下一句」会清除本句的小旗，前往筛选结果中的下一句。</p>
+    <dl>
+      <dt>播放或暂停</dt><dd><kbd>空格</kbd></dd>
+      <dt>上一句或下一句</dt><dd><kbd>↑</kbd> <kbd>↓</kbd></dd>
+      <dt>后退或前进两秒</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd>
+      <dt>搜索或跳转时间</dt><dd><kbd>/</kbd> <kbd>G</kbd></dd>
+      <dt>切换待核对标记</dt><dd><kbd>M</kbd></dd>
+      <dt>切换跟随播放</dt><dd><kbd>F</kbd></dd>
+      <dt>编辑当前句</dt><dd><kbd>E</kbd></dd>
+      <dt>回听本句</dt><dd><kbd>Alt</kbd> + <kbd>R</kbd></dd>
+      <dt>确认并下一句</dt><dd><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dd>
+    </dl>
+    <p>在编辑框中也可使用最后两组快捷键。文本与标记会尝试保存到当前浏览器。更换路径、清理浏览器或使用隐私窗口可能丢失草稿。</p>
+    <p>「导出 SRT」包含当前视频的全部字幕，保留原始时间码和手动换行，采用 UTF-8 BOM 编码。导出的文件不含小旗和参考转写。重要修改请及时导出。</p>
+  </div>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<noscript>请在支持 JavaScript 的浏览器中打开本地 HTML 文件。</noscript>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>@@JS@@</script>
+</body>
+</html>

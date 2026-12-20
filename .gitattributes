@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+LICENSE text eol=lf
+third_party/licenses/** text eol=lf

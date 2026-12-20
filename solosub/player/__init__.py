@@ -1,0 +1,1 @@
+"""Self-contained editor templates."""

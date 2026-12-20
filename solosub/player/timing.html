@@ -1,0 +1,43 @@
+<div id="timingShell" hidden role="dialog" aria-label="字幕时间轴与导出" aria-modal="true">
+ <div class="tmBar">
+  <button id="tmBack">‹ 返回对照</button><b>字幕时间轴</b><select id="tmTrack" aria-label="编辑轨道"></select>
+  <span id="tmSaved" aria-live="polite"></span>
+  <button id="tmUndo" title="撤销 Ctrl+Z">撤销</button><button id="tmRedo" title="重做 Ctrl+Y">重做</button>
+  <select id="tmFormat" aria-label="字幕导出格式">
+   <option value="srt" title="Final Cut Pro、Premiere Pro、达芬奇和剪映">通用 SRT</option>
+   <option value="ttml">W3C TTML · XML</option>
+   <option value="ass">顶部字幕 · ASS</option>
+   <option value="vtt">网页字幕 · WebVTT</option>
+   <option value="txt">纯文字 · TXT</option>
+  </select><button id="tmSave">导出字幕</button>
+ </div>
+ <div class="tmWork">
+  <div id="tmPlayer"></div>
+  <div class="tmInspector">
+   <div class="tmRow"><strong id="tmCount">当前字幕</strong><span class="tmSpace"></span>
+    <button id="tmPrev">上一句</button><button id="tmNext">下一句</button></div>
+   <textarea id="tmText" spellcheck="false" aria-label="当前字幕" rows="3"></textarea>
+   <div class="tmRow"><button id="tmReplay">复听本句</button><button id="tmSplit" title="在播放头和文字光标处拆分">拆分</button><button id="tmMerge">合并下句</button></div>
+   <div class="tmTimes">
+    <label for="tmIn">入点</label><input id="tmIn" spellcheck="false" aria-label="字幕开始时间">
+    <button id="tmInNow">设为当前</button>
+    <label for="tmOut">出点</label><input id="tmOut" spellcheck="false" aria-label="字幕结束时间">
+    <button id="tmOutNow">设为当前</button>
+   </div>
+   <div class="tmRow"><label for="tmFps">帧率</label><select id="tmFps" aria-label="微调帧率">
+    <option value="23.976">23.976</option><option value="24">24</option><option value="25">25</option><option value="29.97">29.97</option><option selected value="30">30</option><option value="50">50</option><option value="59.94">59.94</option><option value="60">60</option><option value="120">120</option>
+    </select><span class="tmSpace"></span><button id="tmEarlier">提前 1 帧</button><button id="tmLater">推迟 1 帧</button></div>
+   <div class="tmRow tmShift"><label for="tmDelta">整轨偏移</label><input id="tmDelta" type="number" value="0" step="50" aria-label="整轨偏移毫秒"><span>ms</span><button id="tmApply">应用</button></div>
+   <div class="tmRow"><span class="tmHint">负数提前，正数推迟</span><span class="tmSpace"></span><button id="tmReset">恢复原稿</button></div>
+   <p id="tmNotice" role="status"></p>
+  </div>
+ </div>
+ <div class="tmTimeline">
+  <div class="tmRow"><button id="tmPlay">播放</button><time id="tmClock"></time><span class="tmHint tmHelp">拖色块移动整句，拖两端调整入点和出点</span><span class="tmSpace"></span>
+   <button id="tmCenter">回到播放头</button><button id="tmLess" title="缩小时间轴">−</button><button id="tmMore" title="放大时间轴">＋</button></div>
+  <div id="tmRuler" aria-label="点击定位，拖动字幕和两端调整时间">
+   <div id="tmScale"></div><svg id="tmWave" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path/></svg>
+   <div id="tmClips"></div><div id="tmHead"></div>
+  </div>
+ </div>
+</div>

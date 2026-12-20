@@ -1,0 +1,41 @@
+/* The full-screen action belongs to the frame so its subtitles travel with it. */
+#movie { object-fit:contain }
+#movie::-webkit-media-controls-fullscreen-button{display:none!important}
+#screen {z-index:3}
+#box:fullscreen,#box.windowFull,#tmPlayer #box:fullscreen,#tmPlayer #box.windowFull{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
+ height:100dvh!important;max-height:none!important;max-width:none!important;margin:0!important;
+ aspect-ratio:auto!important;border:0!important;border-radius:0!important;z-index:2147483600!important;
+ background:#000!important;visibility:visible
+}
+#box:-webkit-full-screen{width:100vw!important;height:100vh!important;max-height:none!important;aspect-ratio:auto;border:0}
+#box.windowFull #movie,#box:fullscreen #movie{width:100%;height:100%;object-fit:contain}
+#box #expandVideo{
+ display:grid;place-items:center;position:absolute;right:12px;bottom:clamp(65px,12%,92px);
+ width:36px;height:36px;padding:0;border-radius:9px;color:#fff;z-index:5;
+ background:#07131bd9;border:1px solid #ffffff47;transition:opacity .15s
+}
+#box #expandVideo:hover{background:#164849}
+#box.moviePlaying:not(.showFullKey) #expandVideo:not(:focus-visible){opacity:0;pointer-events:none}
+#box #expandVideo:focus-visible{opacity:1}
+#movie::cue{font-weight:bold;color:white;background-color:rgba(0,0,0,.66)}
+#detail .focusDoubt,#list .shortDoubt{
+ display:flex;align-items:center;gap:11px;width:100%;border-radius:9px;font-size:15px;text-align:left;
+ padding:10px 12px;color:#b6ccdc;background:#10282d;border:1px solid #2b625c
+}
+#detail .focusDoubt{margin:5px 0 9px}
+#detail .focusDoubt:hover,#list .shortDoubt:hover{background:#174045;border-color:var(--aqua)}
+.focusDoubt .doubtRaw,.shortDoubt .doubtRaw{color:#ffc396;font-weight:600}
+.focusDoubt .doubtGuess,.shortDoubt .doubtGuess{color:#78ead1}
+.focusDoubt .listenNow,.shortDoubt .listenNow{font-size:13px;color:var(--aqua);white-space:nowrap;margin-left:auto}
+#list .shortDoubt{margin-bottom:6px;background:#12212a;border-color:#28404d;flex-wrap:wrap}
+#list .shortDoubt.active{border-color:#49b4a0;background:#193634}
+#list .shortDoubt .noteLine{flex-basis:100%}
+#list .shortDoubt time{margin:0;color:#9cb7ca;font-size:13px;font-variant-numeric:tabular-nums}
+#list .hint{padding:9px}
+#openAudit{margin:8px 5px 7px 0;font-size:12px}
+#openAudit[hidden]{display:none}
+@media(max-width:875px){
+ #box #expandVideo{width:32px;height:32px;right:7px;bottom:55px}
+ #detail .focusDoubt,#list .shortDoubt{font-size:13px;gap:6px;padding:7px}
+}

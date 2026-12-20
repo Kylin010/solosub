@@ -1,0 +1,13 @@
+{
+  "repo": "aadel4/omniASR-CTC-300M-v2",
+  "rev": "f2b3c39a62c061c27623c3f2d803294fbb954324",
+  "checks": {
+    "config.json": "a78b50a52e4e067bd5e502c33447dc556db1dd08f5286bb5ece49b61d522b194",
+    "model.safetensors": "606d849a55b746e698976b8a979b597f4902be7a799ecf723dd283d6210e5871",
+    "preprocessor_config.json": "06cd0728688a41b0d4ff87a7eb08479b2fdae9a9521fb1c328bc8c4230a4f6f7",
+    "README.md": "5d50d9d58583d4d980115feb1a76810743f79f8e279f625dfaf47c702ed00a45",
+    "special_tokens_map.json": "d9a757b89920ad7c0cd8329f2320709943c21d96c1ab7bce56c258930f6b07b7",
+    "tokenizer_config.json": "413ddc3802665f3b11a96161b565e38644750fdb592c325564ddd75d6cf6b8bf",
+    "vocab.json": "4568040d826f2584ca2b76ed10c679dd051e7e1df9742acb5285370cd16a331f"
+  }
+}

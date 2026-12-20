@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>solosub 字幕</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header>
+ <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><b>solosub</b><small id="host">Premiere Pro</small>
+ <button id="sound" class="icon" aria-pressed="true" title="完成提示音" aria-label="完成提示音"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 5-2 6-2 8h16c0-2-2-3-2-8M10 20q2 2 4 0"/><path class="slash" d="m3 3 18 18"/></svg></button>
+ <button id="refresh" class="icon" title="自动同步序列，点击可立即刷新" aria-label="刷新序列"><svg viewBox="0 0 24 24"><path d="M20 4v6h-6m5.4-.7A8 8 0 1 0 20 15"/></svg></button>
+ <button id="settings" class="icon" data-tool="guide" title="设置与模型接入" aria-label="设置与模型接入"><svg viewBox="0 0 24 24"><path d="M4 6h7m5 0h4M4 12h2m5 0h9M4 18h8m5 0h3"/><circle cx="13.5" cy="6" r="2"/><circle cx="8.5" cy="12" r="2"/><circle cx="14.5" cy="18" r="2"/></svg></button>
+</header>
+<div class="sequence"><span id="dot"></span><span id="seq">正在读取当前序列</span><time id="duration"></time></div>
+<nav aria-label="工作区">
+ <button id="tabMake" aria-pressed="true">生成字幕</button>
+ <button id="tabAlign" aria-pressed="false">仅对轴</button>
+ <button id="tabImport" aria-pressed="false">复核与导出</button>
+ <button id="tabTools" aria-pressed="false">工作台</button>
+</nav>
+<section id="make">
+ <details id="audio">
+  <summary>音频来源 <small id="audioLabel">当前混音</small></summary>
+  <div id="audioOptions">
+   <button type="button" id="mix" aria-pressed="true">使用当前混音</button>
+   <div id="trackList" role="group" aria-label="要使用的音轨，可多选"></div>
+  </div>
+  <div class="note" id="audioHint"></div>
+  <button id="audioOnly" type="button" class="secondary" disabled>仅导出 WAV · 整条序列</button>
+  <button id="openAudio" type="button" class="secondary" hidden>打开音频目录</button>
+ </details>
+ <div class="pair range" id="rangeRow">
+  <select id="range" aria-label="处理范围"><option value="all">整条序列</option><option value="range">仅入点到出点</option></select>
+  <select id="lane" aria-label="上轨排版"><option value="single">单行字幕</option><option value="dual">双行字幕</option></select>
+ </div>
+ <div id="alignment" hidden>
+  <div class="sectionHead"><b>已有字幕或文稿</b><small>本地 · 免 API</small></div>
+  <button id="alignPick" class="file"><span id="alignName">选择或拖入 SRT / TXT</span><span class="arrow">›</span></button>
+  <div class="note" id="alignMeta">SRT 保留原文和分行，TXT 每个非空行生成一条字幕。</div>
+  <button id="alignUse" class="secondary" hidden>使用已选字幕</button>
+  <div class="note" id="alignHint">忽略旧时间，按所选音轨对轴。另存 SRT，保留原字幕轨。</div>
+  <button id="alignRun" class="primary" disabled>开始对轴并新建字幕轨</button>
+  <div id="alignDone" hidden>
+   <div id="alignSummary"></div>
+   <div id="alignIssues" class="note" hidden></div>
+   <button id="alignConfirm" class="secondary" hidden>确认后新建字幕轨</button>
+   <div class="pair buttons">
+    <button id="alignOpen">打开目录</button><button id="alignExport">导出副本</button>
+   </div>
+  </div>
+ </div>
+ <div id="generateOptions">
+ <button class="typeButton" data-tool="lettering"><strong>Aa</strong> 字体与字号 <small>预览换行 ›</small></button>
+ <div class="pair">
+  <label>视频类型<select id="kind"><option>自动判断</option><option>口播转文字</option><option>游戏实况</option><option>游戏解说</option><option>游戏推荐与评测</option><option>知识科普</option><option>数码科技</option><option>生活记录</option><option>影视与漫画解说</option><option>教学演示</option><option>单人讲解</option><option>剧情对白 / PV</option></select></label>
+  <label>具体项目<input id="project" maxlength="200" placeholder="游戏、作品或主题"></label>
+ </div>
+ <label for="title">视频标题</label><input id="title" maxlength="300" placeholder="默认使用当前序列名">
+ <label for="prompt" class="promptLabel">提示词<small id="promptCount"></small></label>
+ <textarea id="prompt" data-limit="10000" aria-describedby="promptCount promptWarning" rows="2" placeholder="人名、术语、背景信息或读音"></textarea>
+ <div id="promptWarning" role="status" hidden></div>
+ <details id="reference"><summary>参考全文稿 <small id="chars">选填</small></summary>
+  <textarea id="draft" rows="5" maxlength="500000" placeholder="粘贴原稿。临场改口仍以录音为准。"></textarea>
+  <button id="draftFile" class="secondary">从 TXT、MD 或 DOCX 导入</button>
+ </details>
+ <div class="formRow clock">
+  <label class="check"><input id="web" type="checkbox" checked>联网核词</label>
+  <select id="depth" aria-label="检索深度"><option value="normal">标准检索</option><option value="extended">增强检索</option></select>
+ </div>
+ <details id="advanced">
+  <summary>转写与复核 <small id="scheme">国产联合 · 本地对轴</small></summary>
+  <div class="checks">
+   <label><input id="autoTerms" type="checkbox" checked>智能备词</label>
+   <label><input id="library" type="checkbox" checked>作品资料库</label>
+   <label><input id="proper" type="checkbox" checked>片内专名复核</label>
+   <label><input id="clean" type="checkbox">清理卡顿</label>
+   <label><input id="semantic" type="checkbox">语义断句</label>
+   <label><input id="final" type="checkbox">全文终审</label>
+   <label><input id="videoProxy" type="checkbox">本地视频预览</label>
+   <label><input id="frames" type="checkbox">疑点参考画面</label>
+   <label title="关时用全角空格，行尾始终省略"><input id="doubleStops" type="checkbox">双行保留句间句号</label>
+  </div>
+  <label class="lineCheck"><input id="cloudClock" type="checkbox">千问 ASR 辅助本地对轴</label>
+  <div class="gapSettings" title="间隔不超过此值时，前一句留到下一句出现">
+   <label class="lineCheck"><input id="bridgeGap" type="checkbox" checked>连贯 · 字幕延长</label>
+   <input id="gapMs" aria-label="字幕延长上限，毫秒" type="number" min="1" max="5000" step="1" value="500"><span>毫秒</span>
+  </div>
+  <label for="strong">强热词</label><input id="strong" placeholder="可选，多个词用逗号分隔">
+  <div class="pair buttons">
+   <button data-tool="advanced">模型与密钥</button>
+   <button data-tool="options">排版与推理</button>
+  </div>
+  <div class="note" id="profileStatus"></div>
+ </details>
+ <div id="privacy" class="note" hidden></div>
+ <aside>使用 API 时，会发送到云端 API 进行分析。</aside>
+ <button id="run" class="primary" disabled>生成并新建字幕轨</button>
+ </div>
+ <button id="cancel" class="secondary" hidden>停止后续请求</button>
+</section>
+
+<section id="import" hidden>
+ <div id="resultDeck" hidden>
+  <div class="sectionHead"><b>本次成稿</b><small id="resultPrice"></small></div>
+  <div id="madeTitle"></div><div class="note" id="madeMeta"></div>
+  <div class="pair buttons">
+   <button id="preview" data-tool="preview">试听字幕</button>
+   <button id="review" data-tool="review">双轨复听</button>
+   <button id="timing" data-tool="timing">调轴与编辑</button>
+   <button data-tool="terms">词表与改词</button>
+   <button data-tool="details">用量明细</button>
+   <button id="open">输出目录</button>
+  </div>
+  <button id="script" data-tool="script" class="secondary" hidden>编辑口播文稿</button>
+  <div id="issues" hidden></div>
+  <div class="pair buttons">
+   <select id="resultLane" aria-label="选择成稿"><option value="dual">双行版</option><option value="single">单行版</option></select>
+   <button id="use">选用此稿</button>
+  </div>
+ </div>
+ <button class="typeButton" data-tool="lettering"><strong>Aa</strong> 编辑字体与字号 <small>检查整份字幕 ›</small></button>
+ <div class="sectionHead"><b>导入字幕</b><small>仅本地</small></div>
+ <button id="pick" class="file"><span class="badge">SRT</span><span id="filename">选择字幕文件</span><span class="arrow">›</span></button>
+ <div id="meta" class="note">支持 UTF-8 编码的单行或双行 SRT。</div>
+ <button id="alignSelected" class="secondary" hidden>用这份字幕重新对轴</button>
+ <label for="placement">放到哪里</label>
+ <select id="placement"><option value="start">新建字幕轨 · 序列起点</option><option value="playhead">新建字幕轨 · 当前播放头</option><option value="in">新建字幕轨 · 序列入点</option><option value="bin">仅导入项目面板</option></select>
+ <aside>保留已有轨道。导入后可在 PR 里修改文字和样式。</aside>
+ <button class="primary" id="add" disabled>导入当前序列</button>
+ <button id="saveCopy" class="secondary" data-tool="export">导出副本 · SRT / ASS / VTT / TXT</button>
+</section>
+
+<section id="tools" hidden>
+ <div class="sectionHead"><b>当前序列</b><small id="modeName">本地对轴</small></div>
+ <button id="full" class="primary" data-tool="full">将序列送到完整工作台</button>
+ <div class="note">带入音轨、范围与稿件，支持四种布局。当前序列生成后自动上轨。</div>
+ <div class="sectionHead"><b>素材与录音</b></div>
+ <div class="pair buttons">
+  <button data-tool="files">添加本地素材</button>
+  <button data-tool="record">口播录音</button>
+ </div>
+ <button data-tool="queue" id="queue" class="secondary">批量队列 · 可拖入多个文件</button>
+ <div class="sectionHead"><b>设置</b></div>
+ <div class="rows">
+  <button data-tool="welcome">使用向导<span>›</span></button>
+  <button data-tool="management" id="manageUpdates">PR 插件与更新<small id="panelVersion"></small><span>›</span></button>
+  <button data-tool="guide">模型指引、密钥与余额<span>›</span></button>
+  <button data-tool="advanced">高级模型与自定义接口<span>›</span></button>
+  <button data-tool="options">推理、发音档案与热词<span>›</span></button>
+  <button data-tool="options" data-focus="layout">字幕位置、行数与字数<span>›</span></button>
+  <button data-tool="lettering">字体、字号与换行提醒<span>›</span></button>
+  <button data-tool="options" data-focus="folder">输出目录<span>›</span></button>
+ </div>
+ <div class="note" id="targetPath"></div>
+</section>
+<div id="fileWait" hidden><span id="fileProgress" role="status"></span><button id="cancelPick" type="button">取消</button></div>
+<footer>
+ <progress max="100" value="0" hidden></progress>
+ <div role="status" id="status">仅读取当前序列，点击生成才开始处理。</div>
+ <div id="models" hidden></div>
+ <div id="outputs" hidden><button id="toResult" class="secondary">查看成稿与导出</button></div>
+</footer>
+<script src="panel.js"></script>
+</body></html>

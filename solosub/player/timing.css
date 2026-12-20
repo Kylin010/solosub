@@ -1,0 +1,43 @@
+#timingShell[hidden]{display:none}
+body.timing>main,body.timing>header{visibility:hidden}
+#timingShell{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;background:#091218;z-index:60;overflow:auto;padding:16px 20px;color:#e3f0f4;--hair:#2a424e}
+#timingShell :is(button,input,select,textarea){font:13px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#d8e8eb;background:#142630;border:1px solid #30505a;min-height:32px;min-width:0;border-radius:7px;padding:5px 10px}
+#timingShell :is(button,select):hover{border-color:#69dbc4;background:#1a373d}
+#timingShell :is(input,select,textarea):focus{outline:1px solid #77dfc9;outline-offset:2px}
+#timingShell button:disabled{opacity:.44;cursor:default}
+#timingShell .tmBar,#timingShell .tmRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tmSpace{flex:1}
+.tmBar b{font-size:17px;margin:0 9px}
+#tmSaved,.tmHint{color:#a1b7bf;font-size:12px}
+#tmSaved{flex:1}
+#timingShell #tmSave,#timingShell #tmPlay{background:#79e6cc;color:#0a2c28;border-color:#79e6cc;font-weight:700;min-width:74px}
+.tmWork{flex:1;min-height:270px;display:grid;grid-template-columns:minmax(0,1fr) 366px;gap:15px}
+#tmPlayer{display:grid;place-items:center;background:#050a0c;overflow:hidden;border-radius:14px}
+#tmPlayer #box{display:block;width:100%;height:100%;max-height:none;min-height:0;aspect-ratio:auto;border:0}
+#tmPlayer video{height:100%;width:100%;object-fit:contain}
+#tmPlayer #overlay{display:none!important}
+#tmSub{position:absolute;top:6%;left:4%;right:4%;text-align:center;white-space:pre-line;pointer-events:none;font-size:clamp(16px,2.1vw,33px);font-weight:bold;line-height:1.3;color:#fff;text-shadow:1px 1px 3px #000,-1px -1px 3px #000;-webkit-text-stroke:.075em #000;paint-order:stroke fill}
+.tmInspector,.tmTimeline{border-radius:13px;background:#0f1e27;border:1px solid var(--hair);padding:15px}
+.tmInspector{display:flex;flex-direction:column;gap:12px;overflow:auto;font-size:13px}
+#timingShell #tmText{flex:1;min-height:82px;font-size:17px;padding:10px;resize:vertical;line-height:1.6;background:#09161d}
+.tmTimes{display:grid;grid-template-columns:35px 1fr auto;gap:9px;align-items:center;border-top:1px solid var(--hair);padding-top:12px}
+.tmTimes input,#tmDelta,#tmClock{font-variant-numeric:tabular-nums}
+#tmDelta{width:88px}
+.tmShift{border-top:1px solid var(--hair);padding-top:12px}
+#tmNotice{font-size:12px;color:#ffcf8d;margin:0}
+#tmNotice:empty{display:none}
+#tmRuler{height:112px;margin-top:11px;background:#0a161e;border-radius:8px;position:relative;cursor:crosshair;overflow:hidden;touch-action:none;user-select:none}
+#tmScale,#tmWave,#tmClips{position:absolute;inset:0;pointer-events:none}
+#tmScale span{position:absolute;top:2px;bottom:0;border-left:1px solid #1b333e;color:#b7ced9;font-size:12px;padding-left:5px;white-space:nowrap}
+#tmWave{width:100%;height:41px;top:22px;stroke:#67b8bb;stroke-width:1.5;opacity:.82}
+#tmClips{top:66px;bottom:5px}
+#tmRuler .tmClip{position:absolute;top:0;height:100%;border-radius:6px;background:#183644;border:1px solid #437389;min-width:2px;pointer-events:auto;cursor:grab;overflow:hidden;display:flex;align-items:center;color:#eef8ff;font-size:14px}
+#tmRuler .tmClip.chosen{color:#031c1b;background:#74dec6;border-color:#acf8df;font-weight:600}
+#tmRuler .tmClip>span{color:inherit;font:inherit;padding:0 13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.tmClip i{position:absolute;inset:0 auto 0 0;width:min(11px,22%);cursor:ew-resize;background:#0002}
+.tmClip i:last-child{right:0;left:auto}
+.tmClip i:after{content:"";position:absolute;top:27%;bottom:27%;width:2px;border-radius:2px;background:currentColor;opacity:.58;left:42%}
+#tmHead{position:absolute;inset:0 auto 0 0;width:2px;background:#ffbd78;pointer-events:none;box-shadow:0 0 4px #000}
+#tmHead:before{content:"";position:absolute;top:0;left:-4px;border-top:7px solid #ffbd78;border-left:5px solid transparent;border-right:5px solid transparent}
+@media(max-width:950px){#timingShell{padding:10px;gap:8px}.tmWork{grid-template-columns:minmax(0,1fr) 325px;gap:8px}.tmInspector,.tmTimeline{padding:10px}.tmHelp{display:none}#timingShell :is(button,input,select){padding:4px 7px}}
+@media(max-width:740px){.tmWork{display:flex;flex-direction:column;min-height:540px}#tmPlayer{min-height:200px;flex:1}.tmInspector{height:290px}.tmBar b{display:none}#tmSaved{flex-basis:100%}}
