@@ -167,6 +167,7 @@ solosub/single_line.py
 solosub/speaker.py
 solosub/speaker_choice.py
 solosub/spotcheck.py
+solosub/support.py
 solosub/term_audit.py
 solosub/text_review.py
 solosub/timing_context.py
@@ -177,6 +178,7 @@ solosub/usage_display.py
 solosub/voice_adapter.py
 solosub/voicebank.py
 solosub/webcheck.py
+solosub/wechat-appreciation.png
 solosub/welcome.py
 solosub/word_clock.py
 solosub/word_evidence.py

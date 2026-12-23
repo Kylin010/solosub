@@ -14,6 +14,7 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parents[1]
 LIST = "tools/source-files.txt"
 TERMS = "solosub/series_terms.json"
+APPRECIATION = "solosub/wechat-appreciation.png"
 EMPTY_TERMS = {"version": 1, "series": [], "creators": []}
 AGPL_SHA = "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"
 NOTICES = (
@@ -92,7 +93,7 @@ def source_names(root: Path) -> list[str]:
         raise ValueError("源码清单缺少必需文件。")
     for name in names:
         path = PurePosixPath(name)
-        if name in TOP or name in JSON_FILES or name in LEGAL:
+        if name in TOP or name in JSON_FILES or name in LEGAL or name == APPRECIATION:
             continue
         if (
             not re.fullmatch(r"[a-zA-Z0-9_./-]+", name)
@@ -115,9 +116,17 @@ def read_source(root: Path, name: str) -> bytes:
     if src.resolve() != src or not src.is_file() or src.stat().st_size > 1024 * 1024:
         raise ValueError("源码缺失、过大或路径不符：" + name)
     content = src.read_bytes()
+    if name == APPRECIATION:
+        # Only the reviewed card is a binary source asset. Keep its PNG bytes intact.
+        module = read_source(root, "solosub/support.py")
+        pin = re.search(rb'(?m)^CARD_SHA256 = "([a-f0-9]{64})"$', module)
+        if not pin or hashlib.sha256(content).hexdigest() != pin[1].decode("ascii"):
+            raise ValueError("赞赏码与已核对的图片不一致，停止打包。")
+        return content
     if name == "README.md":
         # The public guide is also available at its original location under tools/.
         content = content.replace(b"](../", b"](")
+        content = content.replace(b'src="../solosub/', b'src="solosub/')
     # Match .gitattributes on a new checkout, including Windows batch files.
     content = content.replace(b"\r\n", b"\n")
     if name.endswith(".cmd"):

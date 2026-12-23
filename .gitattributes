@@ -3,3 +3,4 @@
 *.ps1 text eol=crlf
 LICENSE text eol=lf
 third_party/licenses/** text eol=lf
+solosub/wechat-appreciation.png binary

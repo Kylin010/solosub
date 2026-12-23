@@ -65,6 +65,12 @@ Mac 默认把成稿保存在 `~/Movies/SoloSub`，把模型和程序配置保存
 
 「移出队列」保留原片、进度和已导出的字幕。「删除项目数据」会清除当前项目的任务记录、改稿历史和本机项目对话，仍保留原片、进度文件和导出文件。
 
+## 支持作者
+
+如果 SoloSub 帮你省下了做字幕的时间，欢迎用微信扫码请作者喝杯咖啡。赞赏完全自愿，不影响任何功能。
+
+<img src="../solosub/wechat-appreciation.png" alt="开发者的微信赞赏码" width="420">
+
 ## 从源码运行
 
 Windows 的源码启动和 macOS 应用打包使用不同的依赖清单。以下三步用于 Windows。macOS 打包步骤见[桌面构建说明](../tools/desktop-build.md)。

@@ -484,7 +484,9 @@ def _compile_snapshot(embedded_python, app_dir, snapshot, prefix, work):
             src.parent.mkdir(parents=True, exist_ok=True)
             src.write_bytes(snapshot.read(prefix + "/" + dfile))
             py_sources.append((str(src), str(dst_pyc), dfile))
-        elif rel.parts[0] == "player" and f.suffix.lower() in PLAYER_ASSET_EXTENSIONS:
+        elif (
+            rel.parts[0] == "player" and f.suffix.lower() in PLAYER_ASSET_EXTENSIONS
+        ) or "solosub/" + rel.as_posix() == release_source.APPRECIATION:
             dest = dst_pkg / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(snapshot.read(prefix + "/solosub/" + rel.as_posix()))

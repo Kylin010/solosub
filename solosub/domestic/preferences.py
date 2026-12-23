@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .. import support
 from ..distribution import IS_LINUX, IS_MAC, OS_LABEL
 from . import cost_hint, models, opus_layout, probe, reasoning
 from .hoist import graphic, icon
@@ -63,6 +64,8 @@ SKIN = opus_layout.settings_base() + """
 #ssSettings QPushButton {min-height:32px;padding:0 12px;font-size:13px;font-weight:500}
 #ssSettings QPushButton#link {border:0;background:transparent;color:#2358DD;font-weight:600;min-height:25px;font-size:12px;padding:2px 6px}
 #ssSettings QPushButton#link:hover {background:#EBF2FF}
+#ssSettings QPushButton#support {background:#edf3ff;color:#2155c1;border:0;border-radius:8px;padding:0 10px}
+#ssSettings QPushButton#support:hover {background:#dce8ff}
 #ssSettings QPushButton#primary {color:#fff;font-size:14px;font-weight:bold;min-height:42px;padding:0 22px;}
 #ssSettings QPushButton#primary:disabled {background:#BACBF7;border-color:#BACBF7;color:#F8FAFF}
 #ssSettings QCheckBox {spacing:8px;color:#2A3951}
@@ -307,6 +310,12 @@ class Preferences(QDialog):
         bottom = QHBoxLayout(actions)
         bottom.setContentsMargins(22, 11, 22, 11)
         bottom.setSpacing(10)
+        card = support.card_bytes()
+        if card:
+            tip = button("支持作者", style="support", tip="用微信扫一扫，自愿赞赏")
+            tip.setAutoDefault(False)
+            tip.clicked.connect(lambda: support.show_card(self, card))
+            bottom.addWidget(tip)
         self.notice = label(
             "点击测试会发送程序合成的短音频或固定文本，可能计费。不会读取用户素材。"
         )
